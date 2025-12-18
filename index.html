@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharif Tech Commission Calculator</title>
+    <style>
+        :root { --primary: #0f172a; --gold: #b45309; --accent: #2563eb; --slate: #1e293b; --success: #16a34a; --danger: #f87171; --warning: #ea580c; --email: #059669; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .wrapper { width: 100%; max-width: 650px; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 30px; box-sizing: border-box; border-top: 8px solid var(--gold); }
+        
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { margin: 0; color: var(--primary); font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; }
+        .header p { margin: 0; color: var(--gold); font-weight: 600; text-transform: uppercase; font-size: 0.9rem; }
+        
+        .compliance-badge { display: flex; flex-direction: column; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 20px; gap: 10px; }
+        .ppw-row { display: flex; justify-content: space-between; align-items: center; }
+        .ppw-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        
+        .approval-notice { background: #fff7ed; border: 1px solid #ffedd5; color: var(--warning); padding: 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; text-align: center; display: none; line-height: 1.4; }
+        
+        .section-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #94a3b8; margin: 20px 0 10px; display: flex; align-items: center; }
+        .section-label::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; margin-left: 10px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; margin-bottom: 5px; color: #334155; font-weight: 600; }
+        input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        
+        .type-toggle { display: flex; background: #f1f5f9; border-radius: 8px; padding: 4px; margin-bottom: 15px; }
+        .type-toggle button { flex: 1; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; background: none; color: #64748b; }
+        .type-toggle button.active { background: white; color: var(--accent); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .btn-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+        .btn-row button { padding: 10px 0; font-size: 0.7rem; cursor: pointer; border: 1px solid #e2e8f0; background: #fff; border-radius: 6px; font-weight: bold; }
+        .btn-row button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .report-box { background: var(--primary); color: white; padding: 25px; border-radius: 12px; margin-top: 25px; line-height: 1.6; }
+        .math-step-header { font-size: 0.9rem; color: #fff; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 10px; }
+        
+        .payout-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .payout-column { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
+        .payout-title { font-size: 0.75rem; color: var(--gold); font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        .payout-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; color: var(--danger); }
+        .payout-row.base { color: white; font-weight: normal; }
+        .net-pay { font-size: 1.1rem; font-weight: bold; color: #4ade80; margin-top: 10px; padding-top: 5px; border-top: 1px dashed rgba(255,255,255,0.2); }
+
+        .math-details-section { margin-top: 25px; background: #fdfdfd; padding: 20px; border-radius: 12px; border: 2px solid #f1f5f9; color: #334155; line-height: 1.8; font-size: 0.9rem; }
+        .math-details-section h3 { margin-top: 0; color: var(--primary); font-size: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        .btn-act { padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 0.8rem; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-secondary { background: #475569; color: white; }
+        .btn-email { background: var(--email); color: white; grid-column: span 2; }
+        
+        @media print { .no-print { display: none; } .wrapper { box-shadow: none; border: none; } }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <h1>Sharif Tech</h1>
+        <p>Commission Calculator</p>
+    </div>
+
+    <div class="compliance-badge">
+        <div class="ppw-row">
+            <div>
+                <div style="font-size: 0.8rem; color: #64748b; font-weight: bold;">ADJUSTED PPW</div>
+                <div class="ppw-val" id="ppwDisplay">$0.00</div>
+            </div>
+            <div id="complianceStatus" style="font-weight: bold;"></div>
+        </div>
+        <div id="approvalNotice" class="approval-notice">
+            ⚠️ PPW exceeds $5.50. Payment will require upper management approval and may delay payment by an additional 2-4 weeks.
+        </div>
+    </div>
+
+    <div class="no-print">
+        <div class="input-group">
+            <label>Project / Customer Name</label>
+            <input type="text" id="projName" value="New Project" oninput="calc()">
+        </div>
+
+        <div class="grid">
+            <div class="input-group">
+                <label>System Size (kW)</label>
+                <input type="number" id="kw" value="6.89" step="0.01" oninput="calc()">
+            </div>
+            <div class="input-group">
+                <label>Contract $ Amount</label>
+                <input type="number" id="contractPrice" value="41317.25" oninput="calc()">
+            </div>
+        </div>
+
+        <div class="type-toggle">
+            <button id="btnLoan" class="active" onclick="setType('loan')">LOAN</button>
+            <button id="btnLease" onclick="setType('lease')">LEASE</button>
+        </div>
+
+        <div id="dealerFeeContainer">
+            <div class="input-group">
+                <label>Dealer Fee (Fixed $ Amount)</label>
+                <input type="number" id="dealerFeeFix" value="0" oninput="calc()">
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="input-group">
+                <label>Redline ($)</label>
+                <input type="number" id="redline" value="2.35" step="0.01" oninput="calc()">
+            </div>
+            <div class="input-group">
+                <label>Adders ($)</label>
+                <input type="number" id="adders" value="17550.00" oninput="calc()">
+            </div>
+        </div>
+
+        <div class="section-label">Setter Override Tier</div>
+        <div class="btn-row">
+            <button onclick="setOvr('setter', 0, this)" class="active">$0</button>
+            <button onclick="setOvr('setter', 0.05, this)">.05</button>
+            <button onclick="setOvr('setter', 0.1, this)">.10</button>
+            <button onclick="setOvr('setter', 0.15, this)">.15</button>
+            <button onclick="setOvr('setter', 0.2, this)">.20</button>
+            <button onclick="setOvr('setter', 0.25, this)">.25</button>
+        </div>
+
+        <div class="section-label">Closer Override Tier</div>
+        <div class="btn-row">
+            <button onclick="setOvr('closer', 0, this)" class="active">$0</button>
+            <button onclick="setOvr('closer', 0.05, this)">.05</button>
+            <button onclick="setOvr('closer', 0.1, this)">.10</button>
+            <button onclick="setOvr('closer', 0.15, this)">.15</button>
+            <button onclick="setOvr('closer', 0.2, this)">.20</button>
+            <button onclick="setOvr('closer', 0.25, this)">.25</button>
+        </div>
+    </div>
+
+    <div class="report-box" id="reportContent"></div>
+
+    <div class="math-details-section" id="mathDetails">
+        <h3>Step-by-Step Commission Calculation</h3>
+        <div id="mathContent"></div>
+    </div>
+
+    <div class="action-grid no-print">
+        <button class="btn-act btn-primary" onclick="window.print()">Export PDF Report</button>
+        <button class="btn-act btn-secondary" onclick="copyTextReport()">Copy Text Report</button>
+        <button class="btn-act btn-email" onclick="sendEmail()">Share via Email</button>
+    </div>
+</div>
+
+<script>
+    let projectType = 'loan';
+    let sOvrRate = 0;
+    let cOvrRate = 0;
+    let currentData = {};
+
+    function setType(type) {
+        projectType = type;
+        document.getElementById('btnLoan').classList.toggle('active', type === 'loan');
+        document.getElementById('btnLease').classList.toggle('active', type === 'lease');
+        document.getElementById('dealerFeeContainer').style.display = (type === 'loan') ? 'block' : 'none';
+        calc();
+    }
+
+    function setOvr(type, val, btn) {
+        if(type === 'setter') sOvrRate = val; else cOvrRate = val;
+        btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        calc();
+    }
+
+    function calc() {
+        const name = document.getElementById('projName').value || "New Project";
+        const kw = parseFloat(document.getElementById('kw').value) || 0;
+        const watts = kw * 1000;
+        const contract = parseFloat(document.getElementById('contractPrice').value) || 0;
+        const dfFixed = (projectType === 'loan') ? (parseFloat(document.getElementById('dealerFeeFix').value) || 0) : 0;
+        const redline = parseFloat(document.getElementById('redline').value) || 0;
+        const adders = parseFloat(document.getElementById('adders').value) || 0;
+
+        const netContract = contract - dfFixed;
+        const ppw = watts > 0 ? (netContract / watts) : 0;
+
+        const redlineMargin = watts * redline;
+        const totalBaseline = redlineMargin + adders;
+        const totalPool = Math.max(0, netContract - totalBaseline);
+        const baseShare = totalPool / 2;
+
+        const sTotalOvr = watts * sOvrRate;
+        const sMgr = sTotalOvr * 0.8;
+        const sReg = sTotalOvr * 0.2;
+        const sNet = baseShare - sTotalOvr;
+
+        const cTotalOvr = watts * cOvrRate;
+        const cMgr = cTotalOvr * 0.8;
+        const cReg = cTotalOvr * 0.2;
+        const cNet = baseShare - cTotalOvr;
+
+        currentData = { name, kw, watts, contract, dfFixed, netContract, redline, redlineMargin, adders, totalBaseline, totalPool, baseShare, sMgr, sReg, sNet, cMgr, cReg, cNet, sTotalOvr, cTotalOvr, sOvrRate, cOvrRate, ppw };
+        updateUI();
+    }
+
+    function updateUI() {
+        const d = currentData;
+        const fmt = (v) => '$' + v.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        
+        document.getElementById('ppwDisplay').innerText = `$${d.ppw.toFixed(2)}`;
+        const status = document.getElementById('complianceStatus');
+        const notice = document.getElementById('approvalNotice');
+        
+        if (d.ppw > 5.50) {
+            status.innerText = "APPROVAL REQUIRED";
+            status.style.color = "var(--warning)";
+            notice.style.display = "block";
+        } else {
+            status.innerText = d.ppw >= 3.0 ? "COMPLIANT" : "NON-COMPLIANT";
+            status.style.color = d.ppw >= 3.0 ? "var(--success)" : "var(--danger)";
+            notice.style.display = "none";
+        }
+
+        let html = `<div class="math-step-header">PAYOUT DISTRIBUTION: ${d.name.toUpperCase()}</div>`;
+        html += `<div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:bold;"><span>Total Commission Pool:</span> <span style="color:#4ade80">${fmt(d.totalPool)}</span></div>`;
+        
+        html += `<div class="payout-container">
+            <div class="payout-column">
+                <div class="payout-title">SETTER SIDE</div>
+                <div class="payout-row base">Base (50%): <span>${fmt(d.baseShare)}</span></div>
+                <div class="payout-row">Override Paid: <span>-${fmt(d.sTotalOvr)}</span></div>
+                <div class="payout-row">Setter Manager: <span>${fmt(d.sMgr)}</span></div>
+                <div class="payout-row">Reg. Mgr (Setter): <span>${fmt(d.sReg)}</span></div>
+                <div class="payout-row net-pay">SETTER NET: <span>${fmt(d.sNet)}</span></div>
+            </div>
+            <div class="payout-column">
+                <div class="payout-title">CLOSER SIDE</div>
+                <div class="payout-row base">Base (50%): <span>${fmt(d.baseShare)}</span></div>
+                <div class="payout-row">Override Paid: <span>-${fmt(d.cTotalOvr)}</span></div>
+                <div class="payout-row">Closer Manager: <span>${fmt(d.cMgr)}</span></div>
+                <div class="payout-row">Reg. Mgr (Closer): <span>${fmt(d.cReg)}</span></div>
+                <div class="payout-row net-pay">CLOSER NET: <span>${fmt(d.cNet)}</span></div>
+            </div>
+        </div>`;
+        document.getElementById('reportContent').innerHTML = html;
+
+        let mathHtml = `<strong>Redline Margin Calculation:</strong><br>`;
+        mathHtml += `${d.kw} × 1000 × ${d.redline.toFixed(2)} = ${fmt(d.redlineMargin)}<br>`;
+        mathHtml += `${fmt(d.redlineMargin)} + ${fmt(d.adders)} (Adders) = ${fmt(d.totalBaseline)}<br>`;
+        if(projectType === 'loan') {
+            mathHtml += `<strong>Net Contract Adjustment:</strong><br>`;
+            mathHtml += `${fmt(d.contract)} - ${fmt(d.dfFixed)} (Dealer Fee) = ${fmt(d.netContract)}<br>`;
+        }
+        mathHtml += `<strong>Final Pool:</strong><br>`;
+        mathHtml += `${fmt(d.netContract)} - ${fmt(d.totalBaseline)} = <b>${fmt(d.totalPool)}</b><br><br>`;
+        mathHtml += `<strong>Management Overrides:</strong><br>`;
+        mathHtml += `Setter Mgmt: ${d.watts}W × $${d.sOvrRate.toFixed(2)} = ${fmt(d.sTotalOvr)}<br>`;
+        mathHtml += `Closer Mgmt: ${d.watts}W × $${d.cOvrRate.toFixed(2)} = ${fmt(d.cTotalOvr)}`;
+        
+        document.getElementById('mathContent').innerHTML = mathHtml;
+    }
+
+    function generateReportText() {
+        const d = currentData;
+        const fmt = (v) => '$' + v.toLocaleString(undefined, {minimumFractionDigits: 2});
+        
+        let reportText = `SHARIF TECH COMMISSION REPORT: ${d.name.toUpperCase()}\n`;
+        reportText += `Adjusted PPW: $${d.ppw.toFixed(2)}\n`;
+        
+        if (d.ppw > 5.50) {
+            reportText += `⚠️ WARNING: PPW exceeds $5.50. Payment will require upper management approval and may delay payment by an additional 2-4 weeks.\n`;
+        }
+        
+        reportText += `Net Contract: ${fmt(d.netContract)} | Total Pool: ${fmt(d.totalPool)}\n` +
+            `-----------------------------------\n` +
+            `STEP-BY-STEP CALCULATION:\n` +
+            `Redline Cost: ${fmt(d.redlineMargin)} + Adders: ${fmt(d.adders)} = ${fmt(d.totalBaseline)}\n` +
+            `Final Pool: ${fmt(d.netContract)} - ${fmt(d.totalBaseline)} = ${fmt(d.totalPool)}\n` +
+            `-----------------------------------\n` +
+            `PAYOUTS:\n` +
+            `Setter Net: ${fmt(d.sNet)} (Mgr: ${fmt(d.sMgr)} | Reg: ${fmt(d.sReg)})\n` +
+            `Closer Net: ${fmt(d.cNet)} (Mgr: ${fmt(d.cMgr)} | Reg: ${fmt(d.cReg)})\n`;
+            
+        return reportText;
+    }
+
+    function copyTextReport() {
+        navigator.clipboard.writeText(generateReportText());
+        alert("Detailed Text Report Copied!");
+    }
+
+    function sendEmail() {
+        const d = currentData;
+        const subject = encodeURIComponent(`Commission Report: ${d.name}`);
+        const body = encodeURIComponent(generateReportText());
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    window.onload = calc;
+</script>
+
+</body>
+</html>
